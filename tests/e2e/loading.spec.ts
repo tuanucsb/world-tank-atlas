@@ -5,7 +5,7 @@ import { test, expect, openAtlas } from './fixtures';
 test('shows the loading screen first, then removes it once styled', async ({ page }) => {
   let release!: () => void;
   const held = new Promise<void>(r => (release = r));
-  await page.route(/cdn\.tailwindcss\.com/, async route => { await held; await route.fallback(); });
+  await page.route(/vendor\/tailwind-/, async route => { await held; await route.fallback(); });
   await page.goto('world_tanks_atlas.html', { waitUntil: 'commit' });
   const loader = page.locator('#atlas-loader');
   await expect(loader).toBeVisible();
@@ -18,7 +18,7 @@ test('shows the loading screen first, then removes it once styled', async ({ pag
 });
 
 test('says so when the styles cannot load, and can show the page anyway', async ({ page }) => {
-  await page.route(/cdn\.tailwindcss\.com/, route => route.abort());
+  await page.route(/vendor\/tailwind-/, route => route.abort());
   await page.goto('world_tanks_atlas.html', { waitUntil: 'domcontentloaded' });
   const loader = page.locator('#atlas-loader');
   await expect(loader).toContainText("The page styles couldn't load");
@@ -30,7 +30,7 @@ test('says so when the styles cannot load, and can show the page anyway', async 
 
 test('says it is still loading on a slow connection', async ({ page }) => {
   await page.clock.install();
-  await page.route(/cdn\.tailwindcss\.com/, () => { /* never answers */ });
+  await page.route(/vendor\/tailwind-/, () => { /* never answers */ });
   await page.goto('world_tanks_atlas.html', { waitUntil: 'commit' });
   await expect(page.locator('#atlas-loader')).toBeVisible();
   await page.clock.runFor(10_500);

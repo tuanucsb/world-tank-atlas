@@ -3,18 +3,21 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-// Tests run offline. Tailwind and Leaflet come from a local cache filled on the first run
+// Tests run offline. Tailwind is served from vendor/; Leaflet comes from a local cache filled on the first run
 // (tests/.cdn-cache, git-ignored); every other outside request (photos, map tiles, fonts,
 // video embeds) is aborted, which also exercises the photo and tile fallbacks.
 const CACHE_DIR = path.join(__dirname, '..', '.cdn-cache');
-const CACHED_HOSTS = new Set(['cdn.tailwindcss.com', 'unpkg.com']);
+const CACHED_HOSTS = new Set(['unpkg.com']);
 
 async function serveCdn(route: import('@playwright/test').Route) {
   const url = route.request().url();
   const file = path.join(CACHE_DIR, createHash('sha1').update(url).digest('hex'));
   if (fs.existsSync(file + '.json')) {
     const { contentType } = JSON.parse(fs.readFileSync(file + '.json', 'utf8'));
-    return route.fulfill({ status: 200, contentType, body: fs.readFileSync(file) });
+    // The page loads Leaflet with an integrity check, which needs a CORS response
+    return route.fulfill({
+      status: 200, contentType, headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(file),
+    });
   }
   const res = await route.fetch({ timeout: 120_000 });
   const body = await res.body();

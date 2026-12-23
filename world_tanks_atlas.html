@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <!-- Fonts load without blocking the scripts below; text renders in the fallback face until they arrive -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" media="print" onload="this.media='all'" />
   <!-- Leaflet is only needed for the Terrain/Satellite backgrounds (guarded by typeof L) -->
-  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
   <style>
     /* First-load screen (#atlas-loader): plain CSS, because Tailwind is still loading when it paints */
     html { background-color: var(--background); }
@@ -742,7 +742,7 @@
   </main>
 
   <!-- Tailwind loads after the markup so the loading screen above paints first -->
-  <script src="https://cdn.tailwindcss.com" onerror="atlasLoader.failed()"></script>
+  <script src="vendor/tailwind-3.4.17.js" onerror="atlasLoader.failed()"></script>
   <script>
     // Design tokens (DESIGN.md): Tailwind palettes resolve to theme-aware CSS variables
     const tokenRamp = (name) => Object.fromEntries(

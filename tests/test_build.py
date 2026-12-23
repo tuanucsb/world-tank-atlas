@@ -77,10 +77,12 @@ def test_inline_scripts_parse(built, tmp_path):
 
 
 def test_external_scripts_pin_versions(built):
-    for src in re.findall(r'<script[^>]*\bsrc="([^"]+)"', built):
-        if "cdn.tailwindcss.com" in src:
-            continue  # Play CDN has a single URL
-        assert re.search(r"@\d+\.\d+\.\d+|/\d+\.\d+\.\d+/", src), f"unpinned script: {src}"
+    for tag, src in re.findall(r'(<script[^>]*\bsrc="([^"]+)"[^>]*>)', built):
+        assert re.search(r"[@/-]\d+\.\d+\.\d+", src), f"unpinned script: {src}"
+        if src.startswith(("http:", "https:", "//")):
+            assert 'integrity="sha384-' in tag, f"no integrity check: {src}"
+        else:
+            assert os.path.isfile(os.path.join(ROOT, src)), f"missing vendored script: {src}"
 
 
 def test_redirect_and_pages_files_exist():
